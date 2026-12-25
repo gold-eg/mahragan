@@ -79,7 +79,9 @@
     min-height:58px;
   }
   .ad-slot[hidden]{display:none}
-  #adTop{min-height:56px}
+  .ad-live{margin:14px 0 4px;position:relative;overflow:hidden;border-radius:14px}
+  .ad-live iframe, .ad-live img{max-width:100%}
+  #container-3aa9b8df4bdaeb5de4e9a0b87838bf74{position:static}
   .ad-row{grid-column:1/-1}
 
   /* ---------- search ---------- */
@@ -180,7 +182,7 @@
 
   /* ---------- player ---------- */
   .player{
-    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    position:fixed;left:0;right:0;bottom:0;z-index:2147482000;
     background:rgba(16,16,22,.93);
     backdrop-filter:blur(18px) saturate(1.3);
     border-top:1px solid rgba(217,179,74,.18);
@@ -320,19 +322,19 @@
     </button>
   </header>
 
-  <!-- ============================================================
-       AD SLOT 1 — بانر أعلى القائمة
-       ضع هنا سكريبت Monetag (أو أي شبكة) بدل صندوق المعاينة.
-       مثال Monetag (in-app banner):
-       <script src="//libtl.com/sdk.js" data-zone="ZONE_ID_1" data-sdk="show_ZONE_ID_1"></script>
-       ============================================================ -->
-  <div class="ad-slot" id="adTop" hidden>مساحة إعلان</div>
-
   <div class="search" id="searchWrap">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="دوّر على أغنية أو فنان" autocomplete="off" enterkeyhint="search">
     <button id="clearQ" aria-label="مسح"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
+
+  <!-- ============================================================
+       AD SLOT 1 — Adsterra Native Banner (unit 33100242)
+       مكانه جوه مسار القايمة: بعد البحث وقبل قائمة الأغاني.
+       بيتحرك مع السكرول، وارتفاعه من نفسه، فمش بيغطي المشغّل
+       ولا صفوف الأغاني.
+       ============================================================ -->
+  <div class="ad-live" id="adNative"><script data-cfasync="false" src="https://bauval.org/14/cd9034d870b94505d29bae9c00cdb017"></script></div>
 
   <div class="meta">
     <span id="count">…</span>
@@ -437,6 +439,14 @@
 
 <audio id="audio" preload="metadata" playsinline crossorigin="anonymous"></audio>
 
+<!-- ============================================================
+     AD SLOT 2 — Adsterra Social Bar (unit 33100243)
+     بيفضل عايم زي ما الشبكة مصمماة. الكود بيرفعه فوق شريط
+     التشغيل وقت ما يكون ظاهر، عشان ما يغطيهوش.
+     ============================================================ -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/3aa9b8df4bdaeb5de4e9a0b87838bf74"></script>
+<div id="container-3aa9b8df4bdaeb5de4e9a0b87838bf74"></div>
+
 <script>
 (function(){
   "use strict";
@@ -458,9 +468,8 @@
      لما تحط الـ ID، الإعلان بيظهر في المكان المعلّم في الـ HTML.
      ============================================================== */
   var ZONES = {
-    top: "",          // AD SLOT 1 — بانر فوق القائمة
-    inline: "",       // AD SLOT 2 — بانر بين كل 10 أغاني
-    interstitial: ""  // AD SLOT 3 — إعلان قبل التحميل
+    inline: "",       // بانر بين كل 10 أغاني (اختياري)
+    interstitial: ""  // إعلان قبل التحميل (اختياري)
   };
 
   /* ======================= حالة التطبيق ======================= */
@@ -498,7 +507,6 @@
     fill: document.getElementById("fill"),
     knob: document.getElementById("knob"),
     toast: document.getElementById("toast"),
-    adTop: document.getElementById("adTop"),
     adOverlay: document.getElementById("adOverlay"),
     adClose: document.getElementById("adClose"),
     adNote: document.getElementById("adNote")
@@ -548,11 +556,15 @@
   }
 
   /* ======================= قراءة أسماء الملفات =======================
-     أسماء الملفات بتيجي من المكتبة بأشكال مختلفة، فبننضّفها هنا:
-     "الفنان - توزيع فلان - الأغنية (حصرياً) 2027.mp3" => artist + title
+     أسماء الملفات بتيجي من المكتبة بأشكال مختلفة:
+       "الفنان - الأغنية"
+       "الأغنية ( كلام زيادة ) الفنان - توزيع فلان - حصرياً 2027"
+     فبنستخرج الفنان والأغنية، ومنخمّنش لو الشكل مش واضح.
      =================================================================== */
   var CREDIT_WORDS = ["توزيع","كلمات","الحان","ميكس","ماستر","ماسترنج","ماستره","انتاج","تسجيل","استوديو","ريمكس","منتج"];
   var NOISE_WORDS  = ["حصريا","حصري","exclusive","exclusively","حصرى","برعايه","برعاية"];
+
+  var LIB = { artist: "" };          // الفنان اللي بيتكرر في المكتبة
 
   function arDigits(s){
     return (s||"").replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); });
@@ -561,25 +573,8 @@
   function trimEdges(s){
     return (s||"").replace(/^[\s\-\u2013\u2014|·•,،\/\.]+/, "").replace(/[\s\-\u2013\u2014|·•,،\/\.]+$/, "").replace(/\s{2,}/g, " ").trim();
   }
-
-  function isCreditSegment(seg){
-    var toks = seg.split(" ").filter(function(t){ return /[\p{L}\p{N}]/u.test(t); });
-    if(!toks.length) return false;
-    return CREDIT_WORDS.indexOf(normalize(toks[0])) !== -1;
-  }
-
-  function cutInlineCredit(seg){
-    var toks = seg.split(" ").filter(function(t){ return /[\p{L}\p{N}]/u.test(t); });
-    for(var i = 1; i < toks.length; i++){
-      if(CREDIT_WORDS.indexOf(normalize(toks[i])) !== -1 && hasText(toks.slice(0, i).join(" "))){
-        return toks.slice(0, i).join(" ");
-      }
-    }
-    return seg;
-  }
-
   function stripNoise(s){
-    return s.split(" ").filter(function(tok){
+    return (s||"").split(" ").filter(function(tok){
       if(!/[\p{L}\p{N}]/u.test(tok)) return false;
       var n = normalize(tok);
       if(NOISE_WORDS.indexOf(n) !== -1) return false;
@@ -587,54 +582,84 @@
       return true;
     }).join(" ");
   }
+  function isCreditSegment(seg){
+    var toks = (seg||"").split(" ").filter(function(t){ return /[\p{L}\p{N}]/u.test(t); });
+    if(!toks.length) return false;
+    return CREDIT_WORDS.indexOf(normalize(toks[0])) !== -1;
+  }
+  // بنقسم على الشرطات، وبنرمي اللي بين الأقواس (بيبقى كلام زيادة مش عنوان)
+  function segmentsOf(name){
+    var s = (name || "").replace(/\.[^.]+$/, "").replace(/_/g, " ");
+    s = s.replace(/\([^)]*\)/g, " ").replace(/\[[^\]]*\]/g, " ").replace(/\{[^}]*\}/g, " ");
+    s = s.replace(/\s+[-\u2013\u2014|]\s+/g, " | ");
+    s = s.replace(/([\u0600-\u06FF])\s*[-\u2013\u2014]\s*(\S)/g, "$1 | $2");
+    s = s.replace(/(\S)\s*[-\u2013\u2014]\s*([\u0600-\u06FF])/g, "$1 | $2");
+    return s.split("|").map(function(x){ return trimEdges(stripNoise(x)); }).filter(Boolean);
+  }
+  function titleSegments(name){
+    return segmentsOf(name).filter(function(s){ return !isCreditSegment(s); });
+  }
 
-  // allowSegments: نقدر نقسم على الشرطات ونرمي أجزاء الاعتماد كلها
-  function cleanText(raw, allowSegments){
-    var s = (raw || "")
-      .replace(/[\[\]\(\)\{\}]+/g, " ")
-      .replace(/[\u2013\u2014]/g, "-")
-      .replace(/\s+/g, " ")
-      .trim();
-    var out = s;
-    if(allowSegments){
-      var segs = s.split(/\s+[-\u2013\u2014|]\s+/);
-      var kept = segs.filter(function(seg){ return !isCreditSegment(seg); }).map(cutInlineCredit).filter(function(x){ return x.trim(); });
-      if(kept.length && hasText(kept.join(" "))) out = kept.join(" - ");
-    }else{
-      out = cutInlineCredit(s);
+  // الفنان = الجزء اللي بيتكرر في نص المكتبة على الأقل
+  function detectArtist(names){
+    names = names || [];
+    var total = names.length;
+    if(!total) return "";
+    var cands = {}, i, k;
+    for(i = 0; i < total; i++){
+      titleSegments(names[i]).forEach(function(seg){
+        if(/[0-9]/.test(seg)) return;
+        if(seg.split(" ").length > 4) return;
+        cands[seg] = 1;
+      });
     }
-    return trimEdges(stripNoise(out));
+    var best = "", bestN = 0;
+    for(k in cands){
+      var n = 0;
+      for(i = 0; i < total; i++){
+        var hay = " " + titleSegments(names[i]).join(" ") + " ";
+        if(hay.indexOf(" " + k + " ") !== -1) n++;
+      }
+      if(n > bestN || (n === bestN && k.length > best.length)){ bestN = n; best = k; }
+    }
+    if(bestN >= 3 && bestN >= total * 0.4) return best;
+    return "";
   }
 
   function parseName(name){
-    var base = (name || "")
-      .replace(/\.[^.]+$/, "")
-      .replace(/_/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    var base = (name || "").replace(/\.[^.]+$/, "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
+    var segs = titleSegments(base);
+    var artist = "", rest = [];
 
-    var artist = "", rest = base;
-
-    // الفنان = كل اللي قبل أول شرطة (أو |)
-    var parts = base.split(/\s+[-\u2013\u2014|]\s+/);
-    if(parts.length >= 2 && parts[0].trim() && parts.slice(1).join(" - ").trim()){
-      artist = parts[0];
-      rest = parts.slice(1).join(" - ");
-    }else{
-      var tight = base.match(/^(.+?)\s*[-\u2013\u2014|]\s*(.+)$/);
-      if(tight && tight[1].trim().length > 1 && tight[2].trim().length > 1){
-        artist = tight[1];
-        rest = tight[2];
+    // 1) فنان المكتبة: نشيله من مكانه في أي جزء
+    if(LIB.artist){
+      segs.forEach(function(seg){
+        var s = seg;
+        if(s === LIB.artist){ artist = LIB.artist; return; }
+        if(s.slice(-(LIB.artist.length + 1)) === " " + LIB.artist){
+          artist = LIB.artist;
+          s = s.slice(0, s.length - LIB.artist.length - 1).trim();
+        }else if(s.indexOf(LIB.artist + " ") === 0){
+          artist = LIB.artist;
+          s = s.slice(LIB.artist.length).trim();
+        }
+        if(s) rest.push(s);
+      });
+      if(artist){
+        return { artist: artist, title: rest.length ? rest.join(" - ") : segs.join(" - ") };
       }
     }
 
-    var cleanArtist = cleanText(artist, false);
-    artist = cleanArtist || artist.trim();
+    // 2) الشكل المعتاد: الفنان قبل أول شرطة
+    if(segs.length >= 2){
+      var first = segs[0];
+      if(first.split(" ").length <= 4 && !/[0-9]/.test(first) && segs.slice(1).join(" ")){
+        return { artist: first, title: segs.slice(1).join(" - ") };
+      }
+    }
 
-    var title = cleanText(rest, true);
-    if(!title) title = trimEdges(rest) || base;   // لو التنضيف مسح كل حاجة، نرجع للاسم الخام
-
-    return { artist: artist, title: title };
+    // 3) مش واضح: الاسم زي ما هو بعد شيل الاعتمادات، من غير أي تخمين
+    return { artist: "", title: segs.join(" - ") || trimEdges(base) };
   }
   /* PARSER-END */
 
@@ -729,7 +754,7 @@
   }
 
   /* ======================= الكاش ======================= */
-  var CACHE_KEY = "mahragan.tracks.v1";
+  var CACHE_KEY = "mahragan.tracks.v2";
 
   function readCache(){
     try{
@@ -880,6 +905,7 @@
     el.pTime.textContent = "";
     el.player.classList.add("on");
     document.body.style.setProperty("--player-h", "76px");
+    setTimeout(liftFloatingAds, 60);
     setFill(0);
 
     if(state.demo){
@@ -1065,11 +1091,11 @@
     if(!state.tracks.length) setCount(0);
 
     fetchAll().then(function(rows){
-      var items = rows
-        .filter(function(r){
-          return r && r.name && CONFIG.AUDIO_EXT.test(r.name) && r.id;   // نتجاهل الفولدرات
-        })
-        .map(toTrack);
+      var usable = rows.filter(function(r){
+        return r && r.name && CONFIG.AUDIO_EXT.test(r.name) && r.id;     // نتجاهل الفولدرات
+      });
+      LIB.artist = detectArtist(usable.map(function(r){ return displayNameFor(r.name); }));
+      var items = usable.map(toTrack);
       state.loading = false;
       el.refreshBtn.classList.remove("spin");
       writeCache(items);
@@ -1341,10 +1367,43 @@
   });
   if(location.hash === "#admin") openAdmin();
 
-  if(ZONES.top){
-    el.adTop.hidden = false;
-    el.adTop.setAttribute("data-zone", ZONES.top);
+  /* ---------- الإعلانات العايمة ----------
+     إعلان زي الـ social bar بيرسو في آخر الشاشة، وده مكان شريط
+     التشغيل. بنرفعه فوقه وقت ما الشريط ظاهر، وبنخلي ترتيبه تحت
+     الشريط عشان ما يغطيهوش أبدًا. لو الشبكة ما حطتش إعلان، مفيش حاجة بتتحرك.
+     ------------------------------------------- */
+  function liftFloatingAds(){
+    var nodes = document.body.querySelectorAll("div, iframe, ins, section, aside");
+    var playerOn = el.player.classList.contains("on");
+    var lift = playerOn ? (el.player.offsetHeight + 8) : 0;
+    for(var i = 0; i < nodes.length; i++){
+      var n = nodes[i];
+      if(n.id === "toast" || n.id === "adOverlay" || n.id === "player") continue;
+      if(n.closest && (n.closest(".app") || n.closest(".admin") || n.closest("#player") || n.closest("#adOverlay"))) continue;
+      var cs = window.getComputedStyle(n);
+      if(cs.position !== "fixed") continue;
+      var h = n.offsetHeight;
+      if(!h || h > 240) continue;
+      if(n.getAttribute("data-ad-base") === null){
+        n.setAttribute("data-ad-base", isFinite(parseFloat(cs.bottom)) ? parseFloat(cs.bottom) : 0);
+      }
+      var base = parseFloat(n.getAttribute("data-ad-base")) || 0;
+      n.style.setProperty("bottom", (base + lift) + "px", "important");
+      n.style.setProperty("z-index", "2147481999", "important");
+    }
   }
+  if(window.MutationObserver){
+    var adObs = new MutationObserver(function(){ liftFloatingAds(); });
+    adObs.observe(document.body, { childList: true });
+  }
+  [800, 2500, 6000].forEach(function(t){ setTimeout(liftFloatingAds, t); });
+  window.addEventListener("resize", liftFloatingAds);
+
+  // لو الشبكة ما ملأتش البانر، منسيبش فراغ في القايمة
+  setTimeout(function(){
+    var box = document.getElementById("adNative");
+    if(box && box.offsetHeight < 20) box.style.margin = "0";
+  }, 6000);
 
   if(state.demo){
     // بيانات معاينة عشان تشوف الشكل قبل ما ترفع أغاني
@@ -1365,8 +1424,6 @@
       };
     });
     el.syncNote.textContent = "معاينة";
-    if(ZONES.top) el.adTop.hidden = false; else el.adTop.hidden = false;
-    el.adTop.hidden = false;
     render();
     if(/(\?|&)play=1/.test(location.search)) select(2, true);
     return;
@@ -1381,8 +1438,5 @@
   load(false);
 })();
 </script>
-<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/3aa9b8df4bdaeb5de4e9a0b87838bf74"></script>
-<div id="container-3aa9b8df4bdaeb5de4e9a0b87838bf74"></div>
-<script data-cfasync="false" src="https://bauval.org/14/cd9034d870b94505d29bae9c00cdb017"></script>
 </body>
 </html>
