@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>مهرجان — أغاني المهرجانات الشعبية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23d9b34a'/%3E%3Cpath d='M12 5v9.55A3.5 3.5 0 1 0 14 18V9h3V5z' fill='%231a1405'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0e;
+    --card:#14141c;
+    --card2:#1b1b25;
+    --line:#26262f;
+    --gold:#d9b34a;
+    --gold2:#f6dd94;
+    --gold-dim:rgba(217,179,74,.14);
+    --text:#f3efe4;
+    --muted:#8d8878;
+    --player-h:76px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(120% 60% at 50% -10%, rgba(217,179,74,.16), transparent 60%),
+      radial-gradient(90% 50% at 100% 0%, rgba(217,179,74,.07), transparent 70%);
+  }
+  .app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 14px calc(var(--player-h) + 34px + env(safe-area-inset-bottom))}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:11px;
+    padding:calc(14px + env(safe-area-inset-top)) 2px 12px;
+    background:linear-gradient(to bottom, rgba(10,10,14,.96) 60%, rgba(10,10,14,0));
+    backdrop-filter:blur(10px);
+  }
+  .logo{
+    width:44px;height:44px;flex:0 0 44px;border-radius:14px;
+    display:grid;place-items:center;
+    background:linear-gradient(150deg,var(--gold2),var(--gold) 55%,#a8812a);
+    box-shadow:0 6px 18px rgba(217,179,74,.28), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .logo svg{width:23px;height:23px;fill:#1a1405}
+  .brand{flex:1;min-width:0}
+  .brand h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.2px;line-height:1.2}
+  .brand p{margin:2px 0 0;font-size:11.5px;color:var(--muted);font-weight:600}
+  .icon-btn{
+    width:40px;height:40px;flex:0 0 40px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer;
+    transition:.16s;padding:0;
+  }
+  .icon-btn:active{transform:scale(.94);background:var(--card2)}
+  .icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .spin svg{animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- ad slots ---------- */
+  .ad-slot{
+    margin:12px 0;border:1px dashed rgba(217,179,74,.28);border-radius:14px;
+    background:rgba(217,179,74,.04);
+    display:flex;align-items:center;justify-content:center;
+    color:rgba(217,179,74,.55);font-size:11px;font-weight:700;letter-spacing:.4px;
+    min-height:58px;
+  }
+  .ad-slot[hidden]{display:none}
+  #adTop{min-height:56px}
+  .ad-row{grid-column:1/-1}
+
+  /* ---------- search ---------- */
+  .search{
+    display:flex;align-items:center;gap:9px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:0 13px;height:46px;margin-top:2px;
+    transition:.16s;
+  }
+  .search:focus-within{border-color:rgba(217,179,74,.5);box-shadow:0 0 0 3px rgba(217,179,74,.09)}
+  .search svg{width:17px;height:17px;flex:0 0 17px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+  .search input{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);
+    font-family:inherit;font-size:14.5px;font-weight:600;padding:0;
+  }
+  .search input::placeholder{color:#6d6858;font-weight:600}
+  .search button{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px;display:none}
+  .search button svg{width:15px;height:15px;stroke-width:2.4}
+  .search.has-q button{display:block}
+
+  /* ---------- meta line ---------- */
+  .meta{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 3px 8px;font-size:12px;color:var(--muted);font-weight:700;
+  }
+  .meta .dot{color:rgba(217,179,74,.7);margin:0 4px}
+
+  /* ---------- track list ---------- */
+  .list{display:flex;flex-direction:column;gap:7px}
+  .track{
+    display:flex;align-items:center;gap:11px;
+    background:var(--card);border:1px solid var(--line);border-radius:15px;
+    padding:9px 11px;cursor:pointer;position:relative;overflow:hidden;
+    transition:.15s;
+  }
+  .track:active{transform:scale(.988);background:var(--card2)}
+  .track .thumb{
+    width:44px;height:44px;flex:0 0 44px;border-radius:12px;
+    display:grid;place-items:center;
+    background:linear-gradient(150deg,#22222c,#17171f);
+    border:1px solid rgba(255,255,255,.05);
+    color:rgba(217,179,74,.85);
+  }
+  .track .thumb svg{width:19px;height:19px;fill:currentColor}
+  .track .info{flex:1;min-width:0}
+  .track .t{
+    font-size:14.5px;font-weight:700;line-height:1.35;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .track .a{
+    font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .track .size{font-size:10.5px;color:#6a6555;font-weight:700;flex:0 0 auto;padding:0 2px}
+  .track .dl{
+    width:36px;height:36px;flex:0 0 36px;border-radius:11px;border:1px solid var(--line);
+    background:#1d1d26;color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0;
+    transition:.15s;
+  }
+  .track .dl:active{transform:scale(.9)}
+  .track .dl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .track.playing{border-color:rgba(217,179,74,.42);background:linear-gradient(90deg,var(--gold-dim),var(--card) 55%)}
+  .track.playing .t{color:var(--gold2)}
+  .track.playing .thumb{background:linear-gradient(150deg,#3a2f12,#241d0a);color:var(--gold2);border-color:rgba(217,179,74,.3)}
+
+  /* equalizer */
+  .eq{display:flex;align-items:flex-end;gap:2px;height:15px}
+  .eq i{width:3px;background:var(--gold);border-radius:2px;animation:eq .9s ease-in-out infinite}
+  .eq i:nth-child(1){height:60%;animation-delay:-.2s}
+  .eq i:nth-child(2){height:100%;animation-delay:-.55s}
+  .eq i:nth-child(3){height:40%;animation-delay:-.35s}
+  .eq.paused i{animation-play-state:paused}
+  @keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+
+  /* ---------- states ---------- */
+  .state{padding:46px 22px;text-align:center;display:none}
+  .state.on{display:block}
+  .state .circle{
+    width:76px;height:76px;margin:0 auto 18px;border-radius:26px;
+    display:grid;place-items:center;
+    background:linear-gradient(150deg,rgba(217,179,74,.16),rgba(217,179,74,.04));
+    border:1px solid rgba(217,179,74,.22);
+  }
+  .state .circle svg{width:32px;height:32px;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .state h2{margin:0 0 8px;font-size:16.5px;font-weight:800}
+  .state p{margin:0 auto;font-size:13px;line-height:1.75;color:var(--muted);font-weight:600;max-width:300px}
+  .state .btn{
+    margin-top:20px;border:0;border-radius:12px;padding:11px 22px;cursor:pointer;
+    background:linear-gradient(150deg,var(--gold2),var(--gold));color:#1a1405;
+    font-family:inherit;font-size:13.5px;font-weight:800;
+    box-shadow:0 6px 16px rgba(217,179,74,.22);
+  }
+  .state .btn:active{transform:scale(.97)}
+  .state code{
+    background:#1c1c26;border:1px solid var(--line);border-radius:6px;
+    padding:1px 6px;font-family:ui-monospace,monospace;font-size:11.5px;color:var(--gold2);direction:ltr;display:inline-block
+  }
+
+  /* ---------- player ---------- */
+  .player{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:rgba(16,16,22,.93);
+    backdrop-filter:blur(18px) saturate(1.3);
+    border-top:1px solid rgba(217,179,74,.18);
+    box-shadow:0 -12px 34px rgba(0,0,0,.55);
+    transform:translateY(120%);transition:transform .28s cubic-bezier(.32,.72,0,1);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .player.on{transform:translateY(0)}
+  .seek{
+    position:relative;height:22px;display:flex;align-items:center;
+    padding:0 14px;cursor:pointer;touch-action:none;
+  }
+  .seek .rail{position:relative;height:4px;width:100%;background:#2a2a35;border-radius:3px;overflow:hidden}
+  .seek .fill{position:absolute;top:0;right:0;height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:3px}
+  .seek .knob{
+    position:absolute;top:50%;right:0;width:11px;height:11px;border-radius:50%;
+    background:var(--gold2);transform:translate(50%,-50%);
+    box-shadow:0 0 0 4px rgba(217,179,74,.16);margin-right:-1px;
+  }
+  .player .bar{
+    display:flex;align-items:center;gap:10px;
+    padding:4px 14px 12px;
+  }
+  .player .cover{
+    width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(150deg,#3a2f12,#1e1808);border:1px solid rgba(217,179,74,.28);color:var(--gold2);
+  }
+  .player .cover svg{width:18px;height:18px;fill:currentColor}
+  .player .now{flex:1;min-width:0}
+  .player .now .t{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player .now .a{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden}
+  .player .now .a #pTime{direction:ltr;unicode-bidi:isolate;color:#a9a291;flex:0 0 auto}
+  .player .now .a #pTime:not(:empty)::before{content:"·";margin-left:5px;color:#4b4740}
+  .ctrls{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+  .ctrls button{border:0;background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;padding:0}
+  .ctrls .skip{width:34px;height:34px;border-radius:10px}
+  .ctrls .skip svg{width:18px;height:18px;fill:currentColor}
+  .ctrls .play{
+    width:46px;height:46px;border-radius:50%;
+    background:linear-gradient(150deg,var(--gold2),var(--gold));color:#1a1405;
+    box-shadow:0 5px 14px rgba(217,179,74,.3);
+    transition:.15s;
+  }
+  .ctrls .play:active{transform:scale(.92)}
+  .ctrls .play svg{width:19px;height:19px;fill:currentColor}
+  .player .dlbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#1d1d26;color:var(--gold);flex:0 0 34px}
+  .player .dlbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- toast ---------- */
+
+  /* ---------- admin panel ---------- */
+  .admin{
+    position:fixed;inset:0;z-index:90;background:var(--bg);
+    display:none;flex-direction:column;
+  }
+  .admin.on{display:flex}
+  .admin-head{
+    display:flex;align-items:center;gap:10px;
+    padding:calc(12px + env(safe-area-inset-top)) 14px 12px;
+    border-bottom:1px solid var(--line);
+  }
+  .admin-head h2{margin:0;flex:1;font-size:16px;font-weight:800}
+  .admin-body{flex:1;overflow-y:auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+  .admin p{font-size:13px;line-height:1.8;color:var(--muted);font-weight:600;margin:0 0 12px}
+  .admin .hint{font-size:11.5px;color:#6d6858;margin-top:10px}
+  .admin input[type=password],.admin input[type=text]{
+    width:100%;height:46px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--text);padding:0 13px;font-family:inherit;font-size:13px;
+    direction:ltr;text-align:left;
+  }
+  .admin .big-btn{
+    width:100%;height:52px;border-radius:14px;border:0;cursor:pointer;
+    background:linear-gradient(150deg,var(--gold2),var(--gold));color:#1a1405;
+    font-family:inherit;font-size:15px;font-weight:800;
+    box-shadow:0 6px 18px rgba(217,179,74,.22);margin-bottom:14px;
+  }
+  .admin .big-btn:active{transform:scale(.985)}
+  .admin .big-btn[disabled]{opacity:.5;box-shadow:none}
+  .qrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .qrow .qn{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:7px}
+  .qrow .qbar{height:5px;border-radius:4px;background:#2a2a35;overflow:hidden}
+  .qrow .qbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .15s}
+  .qrow .qs{font-size:11px;color:var(--muted);font-weight:700;margin-top:6px}
+  .qrow.ok{border-color:rgba(90,200,140,.35)}
+  .qrow.ok .qs{color:#6ed69b}
+  .qrow.bad{border-color:rgba(230,90,90,.4)}
+  .qrow.bad .qs{color:#e97a7a}
+  .admin h3{font-size:13px;font-weight:800;margin:22px 0 10px;color:var(--text)}
+  .mrow{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px}
+  .mrow .mi{flex:1;min-width:0}
+  .mrow .mt{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrow .ma{font-size:10.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .mrow .mk{font-size:9.5px;color:#5f5a4d;font-family:ui-monospace,monospace;direction:ltr;text-align:left;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrow .mdel{
+    flex:0 0 auto;border:1px solid rgba(230,90,90,.3);background:rgba(230,90,90,.1);color:#e97a7a;
+    border-radius:9px;padding:7px 11px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;
+  }
+  .mrow .mdel.armed{background:#e05a5a;color:#fff;border-color:#e05a5a}
+
+  #toast{
+    position:fixed;left:50%;bottom:calc(var(--player-h) + 26px + env(safe-area-inset-bottom));
+    transform:translate(-50%,16px);z-index:60;
+    background:#22222d;border:1px solid var(--line);color:var(--text);
+    padding:10px 18px;border-radius:12px;font-size:12.5px;font-weight:700;
+    opacity:0;pointer-events:none;transition:.24s;max-width:88vw;text-align:center;
+    box-shadow:0 10px 26px rgba(0,0,0,.5);
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- ad overlay ---------- */
+  #adOverlay{
+    position:fixed;inset:0;z-index:80;background:rgba(6,6,9,.94);
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;
+  }
+  #adOverlay.on{display:flex}
+  #adOverlay .x{
+    position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;
+    width:36px;height:36px;border-radius:50%;border:1px solid var(--line);
+    background:#1b1b25;color:var(--text);font-size:18px;cursor:pointer;
+  }
+  #adOverlay .box{width:100%;max-width:340px;min-height:250px;border:1px dashed rgba(217,179,74,.3);border-radius:16px;display:grid;place-items:center;color:rgba(217,179,74,.6);font-size:12px;font-weight:700}
+  #adOverlay p{margin:0;font-size:12.5px;color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" id="logo">
+      <svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>
+    </div>
+    <div class="brand">
+      <h1>مهرجان</h1>
+      <p>أغاني المهرجانات الشعبية</p>
+    </div>
+    <button class="icon-btn" id="refreshBtn" aria-label="تحديث">
+      <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+  </header>
+
+  <!-- ============================================================
+       AD SLOT 1 — بانر أعلى القائمة
+       ضع هنا سكريبت Monetag (أو أي شبكة) بدل صندوق المعاينة.
+       مثال Monetag (in-app banner):
+       <script src="//libtl.com/sdk.js" data-zone="ZONE_ID_1" data-sdk="show_ZONE_ID_1"></script>
+       ============================================================ -->
+  <div class="ad-slot" id="adTop" hidden>مساحة إعلان</div>
+
+  <div class="search" id="searchWrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="دوّر على أغنية أو فنان" autocomplete="off" enterkeyhint="search">
+    <button id="clearQ" aria-label="مسح"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <div class="meta">
+    <span id="count">…</span>
+    <span id="syncNote"></span>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="state" id="empty">
+    <div class="circle">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+    </div>
+    <h2>المكتبة فاضية</h2>
+    <p>ارفّع ملفات MP3 في مكتبة الأغاني اللي عملتها في سوبابيز، والأغاني هتظهر هنا لوحدها أول ما تعمل تحديث.</p>
+    <button class="btn" id="retryEmpty">حدّث القائمة</button>
+  </div>
+
+  <div class="state" id="err">
+    <div class="circle">
+      <svg viewBox="0 0 24 24"><path d="M12 8v5"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20.5h15.6a2 2 0 0 0 1.7-3.1L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    </div>
+    <h2>معرفتش أجيب الأغاني</h2>
+    <p id="errMsg">اتأكد من الإنترنت وحاول تاني.</p>
+    <button class="btn" id="retryErr">حاول تاني</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     AD SLOT 2 — إعلان بين الأغاني (كل 10 أغاني)
+     الصندوق ده بيتكرر جوه القائمة أوتوماتيك لو ZONES.inline متظبط.
+     ============================================================ -->
+
+<div class="player" id="player">
+  <div class="seek" id="seek">
+    <div class="rail"><div class="fill" id="fill"></div></div>
+    <div class="knob" id="knob"></div>
+  </div>
+  <div class="bar">
+    <div class="cover"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg></div>
+    <div class="now">
+      <div class="t" id="pTitle">—</div>
+      <div class="a"><span id="pArtist">—</span><span id="pTime" dir="ltr"></span></div>
+    </div>
+    <div class="ctrls">
+      <button class="skip" id="prevBtn" aria-label="السابق">
+        <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 6v12l11-6z"/></svg>
+      </button>
+      <button class="play" id="playBtn" aria-label="تشغيل">
+        <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="skip" id="nextBtn" aria-label="التالي">
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM20 6v12L9 12z"/></svg>
+      </button>
+    </div>
+    <button class="icon-btn dlbtn" id="pDownload" aria-label="تحميل">
+      <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11.5 12 16l4.5-4.5"/><path d="M5 20h14"/></svg>
+    </button>
+  </div>
+</div>
+
+
+<div class="admin" id="admin">
+  <div class="admin-head">
+    <button class="icon-btn" id="adminClose" aria-label="قفل">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2>إدارة الأغاني</h2>
+    <button class="icon-btn" id="adminOut" aria-label="خروج">
+      <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    </button>
+  </div>
+
+  <div class="admin-body" id="adminGate">
+    <p>اكتب الكود عشان تفتح صفحة الرفع.</p>
+    <input id="adminKey" type="password" placeholder="الكود" autocomplete="off" spellcheck="false">
+    <button class="big-btn" id="adminSave" style="margin-top:16px">دخول</button>
+    <p class="hint">الكود ده حاجز بسيط مش حماية. اللي يعرف اللينك والكود يقدر يرفع أغاني في المكتبة وخلاص.</p>
+  </div>
+
+  <div class="admin-body" id="adminMain" hidden>
+    <button class="big-btn" id="pickBtn">اختار ملفات MP3</button>
+    <input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden>
+    <div id="queue"></div>
+    <div id="summary"></div>
+    <h3>الأغاني اللي في المكتبة</h3>
+    <div id="manage"></div>
+    <p class="hint">عشان تمسح أغنية: سوبابيز ← Storage ← music ← علّم على الملف ← Delete.</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ============================================================
+     AD SLOT 3 — إعلان قبل التحميل (interstitial)
+     بيتفتح لما المستخدم يدوس تحميل، لو ZONES.interstitial متظبط.
+     ============================================================ -->
+<div id="adOverlay">
+  <button class="x" id="adClose">✕</button>
+  <div class="box" id="adBox">مساحة إعلان</div>
+  <p id="adNote">بيتحمّل بعد ثانيتين…</p>
+</div>
+
+<audio id="audio" preload="metadata" playsinline crossorigin="anonymous"></audio>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ======================= الإعدادات ======================= */
+  var CONFIG = {
+    SUPABASE_URL: "https://uelazhimgfxkedsbuxqz.supabase.co",
+    // المفتاح العام (publishable) — آمن إنه يكون جوه التطبيق
+    SUPABASE_KEY: "sb_publishable_xexr_XRyfRq_Mn6R3R2uUg_qcNSMSh4",
+    BUCKET: "music",
+    LIST_TTL: 5 * 60 * 1000,   // 5 دقايق كاش للقائمة
+    PAGE: 100,                 // أقصى عدد في الطلب الواحد (حد Supabase)
+    MAX_TRACKS: 800,           // سقف أمان عشان ما نلفّش على الفاضي
+    AUDIO_EXT: /\.(mp3|m4a|wav|ogg|aac)$/i
+  };
+
+  /* ======================= أكواد الإعلانات =======================
+     سيبه فاضي زي ما هو لحد ما تجيب الـ Zone IDs من Monetag.
+     لما تحط الـ ID، الإعلان بيظهر في المكان المعلّم في الـ HTML.
+     ============================================================== */
+  var ZONES = {
+    top: "",          // AD SLOT 1 — بانر فوق القائمة
+    inline: "",       // AD SLOT 2 — بانر بين كل 10 أغاني
+    interstitial: ""  // AD SLOT 3 — إعلان قبل التحميل
+  };
+
+  /* ======================= حالة التطبيق ======================= */
+  var state = {
+    tracks: [],
+    view: [],
+    current: -1,
+    playing: false,
+    loading: false,
+    demo: /(\?|&)demo=1/.test(location.search)
+  };
+
+  var el = {
+    list: document.getElementById("list"),
+    empty: document.getElementById("empty"),
+    err: document.getElementById("err"),
+    errMsg: document.getElementById("errMsg"),
+    count: document.getElementById("count"),
+    syncNote: document.getElementById("syncNote"),
+    q: document.getElementById("q"),
+    searchWrap: document.getElementById("searchWrap"),
+    clearQ: document.getElementById("clearQ"),
+    refreshBtn: document.getElementById("refreshBtn"),
+    player: document.getElementById("player"),
+    audio: document.getElementById("audio"),
+    pTitle: document.getElementById("pTitle"),
+    pArtist: document.getElementById("pArtist"),
+    pTime: document.getElementById("pTime"),
+    playBtn: document.getElementById("playBtn"),
+    playIcon: document.getElementById("playIcon"),
+    prevBtn: document.getElementById("prevBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    pDownload: document.getElementById("pDownload"),
+    seek: document.getElementById("seek"),
+    fill: document.getElementById("fill"),
+    knob: document.getElementById("knob"),
+    toast: document.getElementById("toast"),
+    adTop: document.getElementById("adTop"),
+    adOverlay: document.getElementById("adOverlay"),
+    adClose: document.getElementById("adClose"),
+    adNote: document.getElementById("adNote")
+  };
+
+  var ICON = {
+    play: "M8 5v14l11-7z",
+    pause: "M7 5h4v14H7zM13 5h4v14h-4z",
+    note: "M12 3v10.55A4 4 0 1 0 14 17V7h4V3z",
+    dl: '<path d="M12 4v11"/><path d="M7.5 11.5 12 16l4.5-4.5"/><path d="M5 20h14"/>'
+  };
+
+  /* ======================= أدوات ======================= */
+  function $(sel, root){ return (root||document).querySelector(sel); }
+
+  /* PARSER-START */
+  function normalize(s){
+    return (s||"")
+      .toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")   // تشكيل وتطويل
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function fmtSize(bytes){
+    if(!bytes) return "";
+    var mb = bytes / 1048576;
+    if(mb >= 1) return mb.toFixed(1) + " م.ب";
+    return Math.max(1, Math.round(bytes / 1024)) + " ك.ب";
+  }
+
+  function fmtTime(sec){
+    if(!isFinite(sec) || sec < 0) sec = 0;
+    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  var toastTimer;
+  function toast(msg){
+    el.toast.textContent = msg;
+    el.toast.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.toast.classList.remove("on"); }, 2600);
+  }
+
+  /* ======================= قراءة أسماء الملفات =======================
+     أسماء الملفات بتيجي من المكتبة بأشكال مختلفة، فبننضّفها هنا:
+     "الفنان - توزيع فلان - الأغنية (حصرياً) 2027.mp3" => artist + title
+     =================================================================== */
+  var CREDIT_WORDS = ["توزيع","كلمات","الحان","ميكس","ماستر","ماسترنج","ماستره","انتاج","تسجيل","استوديو","ريمكس","منتج"];
+  var NOISE_WORDS  = ["حصريا","حصري","exclusive","exclusively","حصرى","برعايه","برعاية"];
+
+  function arDigits(s){
+    return (s||"").replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); });
+  }
+  function hasText(s){ return ((s||"").match(/[\p{L}\p{N}]/gu) || []).length >= 2; }
+  function trimEdges(s){
+    return (s||"").replace(/^[\s\-\u2013\u2014|·•,،\/\.]+/, "").replace(/[\s\-\u2013\u2014|·•,،\/\.]+$/, "").replace(/\s{2,}/g, " ").trim();
+  }
+
+  function isCreditSegment(seg){
+    var toks = seg.split(" ").filter(function(t){ return /[\p{L}\p{N}]/u.test(t); });
+    if(!toks.length) return false;
+    return CREDIT_WORDS.indexOf(normalize(toks[0])) !== -1;
+  }
+
+  function cutInlineCredit(seg){
+    var toks = seg.split(" ").filter(function(t){ return /[\p{L}\p{N}]/u.test(t); });
+    for(var i = 1; i < toks.length; i++){
+      if(CREDIT_WORDS.indexOf(normalize(toks[i])) !== -1 && hasText(toks.slice(0, i).join(" "))){
+        return toks.slice(0, i).join(" ");
+      }
+    }
+    return seg;
+  }
+
+  function stripNoise(s){
+    return s.split(" ").filter(function(tok){
+      if(!/[\p{L}\p{N}]/u.test(tok)) return false;
+      var n = normalize(tok);
+      if(NOISE_WORDS.indexOf(n) !== -1) return false;
+      if(/^(19|20)\d{2}$/.test(arDigits(n))) return false;
+      return true;
+    }).join(" ");
+  }
+
+  // allowSegments: نقدر نقسم على الشرطات ونرمي أجزاء الاعتماد كلها
+  function cleanText(raw, allowSegments){
+    var s = (raw || "")
+      .replace(/[\[\]\(\)\{\}]+/g, " ")
+      .replace(/[\u2013\u2014]/g, "-")
+      .replace(/\s+/g, " ")
+      .trim();
+    var out = s;
+    if(allowSegments){
+      var segs = s.split(/\s+[-\u2013\u2014|]\s+/);
+      var kept = segs.filter(function(seg){ return !isCreditSegment(seg); }).map(cutInlineCredit).filter(function(x){ return x.trim(); });
+      if(kept.length && hasText(kept.join(" "))) out = kept.join(" - ");
+    }else{
+      out = cutInlineCredit(s);
+    }
+    return trimEdges(stripNoise(out));
+  }
+
+  function parseName(name){
+    var base = (name || "")
+      .replace(/\.[^.]+$/, "")
+      .replace(/_/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    var artist = "", rest = base;
+
+    // الفنان = كل اللي قبل أول شرطة (أو |)
+    var parts = base.split(/\s+[-\u2013\u2014|]\s+/);
+    if(parts.length >= 2 && parts[0].trim() && parts.slice(1).join(" - ").trim()){
+      artist = parts[0];
+      rest = parts.slice(1).join(" - ");
+    }else{
+      var tight = base.match(/^(.+?)\s*[-\u2013\u2014|]\s*(.+)$/);
+      if(tight && tight[1].trim().length > 1 && tight[2].trim().length > 1){
+        artist = tight[1];
+        rest = tight[2];
+      }
+    }
+
+    var cleanArtist = cleanText(artist, false);
+    artist = cleanArtist || artist.trim();
+
+    var title = cleanText(rest, true);
+    if(!title) title = trimEdges(rest) || base;   // لو التنضيف مسح كل حاجة، نرجع للاسم الخام
+
+    return { artist: artist, title: title };
+  }
+  /* PARSER-END */
+
+  /* ======================= مفاتيح التخزين =======================
+     سوبابيز بترفض أي اسم ملف فيه حروف عربي، فبنخزّن الاسم العربي
+     مشفّر base64url والاسم الأصلي بيرجع زي ما هو عند العرض.
+     ============================================================== */
+  function b64urlEncode(str){
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64urlDecode(str){
+    var s = str.replace(/-/g, "+").replace(/_/g, "/");
+    while(s.length % 4) s += "=";
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function storageKeyFor(filename){
+    var safe = /^[\x20-\x7E]+$/.test(filename) && !/[%#"<>?\\^`{|}\[\]]/.test(filename);
+    if(safe) return filename;
+    var dot = filename.lastIndexOf(".");
+    var base = dot > 0 ? filename.slice(0, dot) : filename;
+    var ext = dot > 0 ? filename.slice(dot).toLowerCase() : ".mp3";
+    return "b64-" + b64urlEncode(base) + ext;
+  }
+  function displayNameFor(key){
+    if(key.indexOf("b64-") !== 0) return key;
+    try{
+      var dot = key.lastIndexOf(".");
+      var base = dot > 0 ? key.slice(4, dot) : key.slice(4);
+      var ext = dot > 0 ? key.slice(dot) : "";
+      return b64urlDecode(base) + ext;
+    }catch(e){ return key; }
+  }
+
+  /* ======================= جلب الأغاني من Supabase ======================= */
+  function listUrl(){
+    return CONFIG.SUPABASE_URL + "/storage/v1/object/list/" + encodeURIComponent(CONFIG.BUCKET);
+  }
+
+  function fetchPage(offset){
+    return fetch(listUrl(), {
+      method: "POST",
+      headers: {
+        "apikey": CONFIG.SUPABASE_KEY,
+        "Authorization": "Bearer " + CONFIG.SUPABASE_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        prefix: "",
+        limit: CONFIG.PAGE,
+        offset: offset,
+        sortBy: { column: "name", order: "asc" }
+      })
+    }).then(function(res){
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+
+  function fetchAll(){
+    var out = [];
+    function step(offset){
+      return fetchPage(offset).then(function(rows){
+        if(!Array.isArray(rows)) throw new Error("رد غير متوقع");
+        out = out.concat(rows);
+        if(rows.length === CONFIG.PAGE && out.length < CONFIG.MAX_TRACKS){
+          return step(offset + CONFIG.PAGE);
+        }
+        return out;
+      });
+    }
+    return step(0);
+  }
+
+  function toTrack(row){
+    var name = row.name || "";
+    var disp = displayNameFor(name);
+    var parts = parseName(disp);
+    var meta = row.metadata || {};
+    return {
+      file: name,
+      raw: disp,
+      artist: parts.artist,
+      title: parts.title,
+      size: meta.size || meta.contentLength || 0,
+      created: row.created_at || row.updated_at || "",
+      url: CONFIG.SUPABASE_URL + "/storage/v1/object/public/" + CONFIG.BUCKET + "/" + name.split("/").map(encodeURIComponent).join("/")
+    };
+  }
+
+  /* ======================= الكاش ======================= */
+  var CACHE_KEY = "mahragan.tracks.v1";
+
+  function readCache(){
+    try{
+      var raw = localStorage.getItem(CACHE_KEY);
+      if(!raw) return null;
+      var data = JSON.parse(raw);
+      if(!data || !Array.isArray(data.items)) return null;
+      return data;
+    }catch(e){ return null; }
+  }
+
+  function writeCache(items){
+    try{
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), items: items }));
+    }catch(e){}
+  }
+
+  /* ======================= عرض القائمة ======================= */
+  function setCount(n, total){
+    if(state.loading && !total){
+      el.count.textContent = "بيحمّل…";
+      return;
+    }
+    if(total && total !== n){
+      el.count.textContent = n + " من " + total + " أغنية";
+    }else{
+      el.count.textContent = (n === 1 ? "أغنية واحدة" : n + " أغنية");
+    }
+  }
+
+  function trackRow(t, index){
+    var row = document.createElement("div");
+    row.className = "track" + (index === state.current ? " playing" : "");
+    row.setAttribute("data-i", index);
+
+    var thumb = document.createElement("div");
+    thumb.className = "thumb";
+    if(index === state.current){
+      var eq = document.createElement("div");
+      eq.className = "eq" + (state.playing ? "" : " paused");
+      eq.innerHTML = "<i></i><i></i><i></i>";
+      thumb.appendChild(eq);
+    }else{
+      thumb.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICON.note + '"/></svg>';
+    }
+
+    var info = document.createElement("div");
+    info.className = "info";
+    var tEl = document.createElement("div");
+    tEl.className = "t";
+    tEl.textContent = t.title;
+    var aEl = document.createElement("div");
+    aEl.className = "a";
+    aEl.textContent = t.artist || "مهرجانات";
+    info.appendChild(tEl);
+    info.appendChild(aEl);
+
+    var size = document.createElement("div");
+    size.className = "size";
+    size.textContent = fmtSize(t.size);
+
+    var dl = document.createElement("button");
+    dl.className = "dl";
+    dl.setAttribute("aria-label", "تحميل " + t.title);
+    dl.innerHTML = '<svg viewBox="0 0 24 24">' + ICON.dl + '</svg>';
+    dl.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      download(index);
+    });
+
+    row.appendChild(thumb);
+    row.appendChild(info);
+    row.appendChild(size);
+    row.appendChild(dl);
+    row.addEventListener("click", function(){ select(index, true); });
+    return row;
+  }
+
+  function render(){
+    var q = normalize(el.q.value);
+    state.view = state.tracks.map(function(t, i){ return i; }).filter(function(i){
+      if(!q) return true;
+      var t = state.tracks[i];
+      return normalize(t.title).indexOf(q) !== -1 || normalize(t.artist).indexOf(q) !== -1 || normalize(t.raw || "").indexOf(q) !== -1;
+    });
+
+    el.list.innerHTML = "";
+    el.list.style.display = "";
+    el.empty.classList.toggle("on", state.tracks.length === 0 && !state.loading);
+    el.err.classList.toggle("on", false);
+
+    if(state.tracks.length === 0){
+      el.list.style.display = "none";
+      setCount(0);
+      return;
+    }
+
+    if(state.view.length === 0){
+      var none = document.createElement("div");
+      none.className = "state on";
+      none.innerHTML = '<div class="circle"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>' +
+                       '<h2>مفيش نتايج</h2><p>جرّب اسم تاني أو امسح البحث.</p>';
+      el.list.appendChild(none);
+      el.list.style.display = "";
+      setCount(0, state.tracks.length);
+      return;
+    }
+
+    var frag = document.createDocumentFragment();
+    state.view.forEach(function(i, pos){
+      frag.appendChild(trackRow(state.tracks[i], i));
+      if(ZONES.inline && (pos + 1) % 10 === 0 && pos + 1 < state.view.length){
+        var ad = document.createElement("div");
+        ad.className = "ad-slot";
+        ad.setAttribute("data-zone", ZONES.inline);
+        ad.textContent = "إعلان";
+        frag.appendChild(ad);
+      }
+    });
+    el.list.appendChild(frag);
+    el.list.style.display = "";
+    setCount(state.view.length, state.tracks.length);
+    if(typeof ad !== "undefined" && ad && ad.panel && ad.panel.classList.contains("on")) renderManage();
+  }
+
+  function markPlaying(){
+    var rows = el.list.querySelectorAll(".track");
+    for(var i = 0; i < rows.length; i++){
+      var isCur = Number(rows[i].getAttribute("data-i")) === state.current;
+      rows[i].classList.toggle("playing", isCur);
+      var thumb = rows[i].querySelector(".thumb");
+      if(!thumb) continue;
+      if(isCur){
+        thumb.innerHTML = '<div class="eq' + (state.playing ? "" : " paused") + '"><i></i><i></i><i></i></div>';
+      }else if(thumb.querySelector(".eq")){
+        thumb.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICON.note + '"/></svg>';
+      }
+    }
+  }
+
+  /* ======================= التشغيل ======================= */
+  function select(index, autoplay){
+    if(index < 0 || index >= state.tracks.length) return;
+    state.current = index;
+    var t = state.tracks[index];
+    el.pTitle.textContent = t.title;
+    el.pArtist.textContent = t.artist || "مهرجانات";
+    el.pTime.textContent = "";
+    el.player.classList.add("on");
+    document.body.style.setProperty("--player-h", "76px");
+    setFill(0);
+
+    if(state.demo){
+      demoPlay(autoplay);
+      markPlaying();
+      return;
+    }
+
+    if(el.audio.getAttribute("src") !== t.url){
+      el.audio.src = t.url;
+      el.audio.load();
+    }
+    if(autoplay !== false){
+      el.audio.play().then(function(){ setPlaying(true); }).catch(function(){
+        setPlaying(false);
+        toast("مش قادر يشغّل الملف ده");
+      });
+    }
+    markPlaying();
+    if("mediaSession" in navigator){
+      try{
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: t.title, artist: t.artist || "مهرجانات", album: "مهرجان"
+        });
+      }catch(e){}
+    }
+  }
+
+  function setPlaying(on){
+    state.playing = on;
+    el.playIcon.innerHTML = '<path d="' + (on ? ICON.pause : ICON.play) + '"/>';
+    el.playBtn.setAttribute("aria-label", on ? "إيقاف مؤقت" : "تشغيل");
+    var eq = el.list.querySelector(".track.playing .eq");
+    if(eq) eq.classList.toggle("paused", !on);
+  }
+
+  function toggle(){
+    if(state.current < 0){
+      if(state.tracks.length) select(0, true);
+      return;
+    }
+    if(state.demo){ demoPlay(!state.playing); return; }
+    if(el.audio.paused){
+      el.audio.play().then(function(){ setPlaying(true); }).catch(function(){ toast("مش قادر يشغّل الملف ده"); });
+    }else{
+      el.audio.pause();
+      setPlaying(false);
+    }
+  }
+
+  function step(dir){
+    if(!state.tracks.length) return;
+    var next = state.current + dir;
+    if(next < 0) next = state.tracks.length - 1;
+    if(next >= state.tracks.length) next = 0;
+    select(next, true);
+  }
+
+  function setFill(ratio){
+    ratio = Math.max(0, Math.min(1, ratio || 0));
+    el.fill.style.width = (ratio * 100) + "%";
+    el.knob.style.right = (ratio * 100) + "%";
+  }
+
+  /* ---------- وضع المعاينة (demo) ---------- */
+  var demo = { dur: 232, pos: 0, timer: null };
+  function demoPlay(on){
+    clearInterval(demo.timer);
+    state.playing = !!on;
+    setPlaying(state.playing);
+    if(!on) return;
+    demo.timer = setInterval(function(){
+      demo.pos += 1;
+      if(demo.pos >= demo.dur){ demo.pos = 0; step(1); return; }
+      setFill(demo.pos / demo.dur);
+      el.pTime.textContent = fmtTime(demo.pos) + " / " + fmtTime(demo.dur);
+    }, 1000);
+  }
+
+  /* ---------- السحب على شريط التقدّم ---------- */
+  function seekTo(clientX){
+    var rect = el.seek.getBoundingClientRect();
+    var ratio = (rect.right - clientX) / rect.width;   // RTL
+    ratio = Math.max(0, Math.min(1, ratio));
+    setFill(ratio);
+    if(state.demo){ demo.pos = ratio * demo.dur; return; }
+    if(isFinite(el.audio.duration) && el.audio.duration > 0){
+      el.audio.currentTime = ratio * el.audio.duration;
+    }
+  }
+
+  el.seek.addEventListener("pointerdown", function(ev){
+    el.seek.setPointerCapture(ev.pointerId);
+    seekTo(ev.clientX);
+    function move(e){ seekTo(e.clientX); }
+    function up(){
+      el.seek.removeEventListener("pointermove", move);
+      el.seek.removeEventListener("pointerup", up);
+      el.seek.removeEventListener("pointercancel", up);
+    }
+    el.seek.addEventListener("pointermove", move);
+    el.seek.addEventListener("pointerup", up);
+    el.seek.addEventListener("pointercancel", up);
+  });
+
+  /* ======================= التحميل ======================= */
+  function safeName(t){
+    var base = (t.artist ? t.artist + " - " : "") + t.title;
+    return base.replace(/[\\/:*?"<>|]+/g, "").trim() + ".mp3";
+  }
+
+  function startDownload(t){
+    toast("بيتحمّل…");
+    fetch(t.url, { mode: "cors" })
+      .then(function(res){
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        return res.blob();
+      })
+      .then(function(blob){
+        var a = document.createElement("a");
+        var objUrl = URL.createObjectURL(blob);
+        a.href = objUrl;
+        a.download = safeName(t);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(objUrl); }, 20000);
+        toast("نزل على جهازك");
+      })
+      .catch(function(){
+        // لو المتصفح رفض التحميل، بنفتح الملف في تاب جديد
+        window.open(t.url, "_blank");
+        toast("لو التحميل ما بدأش، اضغط مطوّل على الصوت واختار تحميل");
+      });
+  }
+
+  function download(index){
+    var t = state.tracks[index];
+    if(!t) return;
+    if(!ZONES.interstitial){ startDownload(t); return; }
+    showAd(function(){ startDownload(t); });
+  }
+
+  /* ---------- الإعلان اللي قبل التحميل ---------- */
+  function showAd(done){
+    el.adOverlay.classList.add("on");
+    /* AD SLOT 3: لو Monetag مديك دالة تفتح الإعلان، ناديها هنا:
+       show_ZONE_ID();                                                     */
+    var left = 3;
+    el.adNote.textContent = "بيتحمّل بعد " + left + " ثواني…";
+    el.adClose.style.visibility = "hidden";
+    var t = setInterval(function(){
+      left -= 1;
+      if(left <= 0){
+        clearInterval(t);
+        el.adNote.textContent = "دوس ✕ تكمل التحميل";
+        el.adClose.style.visibility = "visible";
+      }else{
+        el.adNote.textContent = "بيتحمّل بعد " + left + " ثواني…";
+      }
+    }, 1000);
+    el.adClose.onclick = function(){
+      clearInterval(t);
+      el.adOverlay.classList.remove("on");
+      done();
+    };
+  }
+
+  /* ======================= التحميل الأولي ======================= */
+  function applyItems(items){
+    state.tracks = items.slice().sort(function(a, b){
+      return (b.created || "").localeCompare(a.created || "");
+    });
+    render();
+  }
+
+  function load(force){
+    if(state.loading) return;
+    state.loading = true;
+    el.refreshBtn.classList.add("spin");
+    el.err.classList.remove("on");
+
+    if(!state.tracks.length) setCount(0);
+
+    fetchAll().then(function(rows){
+      var items = rows
+        .filter(function(r){
+          return r && r.name && CONFIG.AUDIO_EXT.test(r.name) && r.id;   // نتجاهل الفولدرات
+        })
+        .map(toTrack);
+      state.loading = false;
+      el.refreshBtn.classList.remove("spin");
+      writeCache(items);
+      applyItems(items);
+      el.syncNote.textContent = items.length ? "متزامن" : "";
+      if(force && items.length) toast("اتحدّثت");
+    }).catch(function(e){
+      state.loading = false;
+      el.refreshBtn.classList.remove("spin");
+      if(state.tracks.length){
+        toast("مش قادر يحدّث، بيعرض المحفوظ");
+      }else{
+        el.list.style.display = "none";
+        el.empty.classList.remove("on");
+        el.err.classList.add("on");
+        el.errMsg.textContent = "رد السيرفر: " + (e && e.message ? e.message : "مشكلة في الاتصال") + ". اتأكد من الإنترنت وحاول تاني.";
+        setCount(0);
+      }
+    });
+  }
+
+  /* ======================= ربط الأحداث ======================= */
+  el.q.addEventListener("input", function(){
+    el.searchWrap.classList.toggle("has-q", !!el.q.value);
+    render();
+  });
+  el.clearQ.addEventListener("click", function(){
+    el.q.value = "";
+    el.searchWrap.classList.remove("has-q");
+    render();
+    el.q.focus();
+  });
+  el.refreshBtn.addEventListener("click", function(){ load(true); });
+  document.getElementById("retryEmpty").addEventListener("click", function(){ load(true); });
+  document.getElementById("retryErr").addEventListener("click", function(){ load(true); });
+  el.playBtn.addEventListener("click", toggle);
+  el.prevBtn.addEventListener("click", function(){ step(-1); });
+  el.nextBtn.addEventListener("click", function(){ step(1); });
+  el.pDownload.addEventListener("click", function(){
+    if(state.current >= 0) download(state.current);
+  });
+
+  el.audio.addEventListener("timeupdate", function(){
+    if(isFinite(el.audio.duration) && el.audio.duration > 0){
+      setFill(el.audio.currentTime / el.audio.duration);
+      el.pTime.textContent = fmtTime(el.audio.currentTime) + " / " + fmtTime(el.audio.duration);
+    }
+  });
+  el.audio.addEventListener("play", function(){ setPlaying(true); });
+  el.audio.addEventListener("pause", function(){ setPlaying(false); });
+  el.audio.addEventListener("ended", function(){ step(1); });
+  el.audio.addEventListener("error", function(){
+    if(state.current >= 0 && !state.demo){
+      setPlaying(false);
+      toast("الملف ده مش موجود أو فيه مشكلة");
+    }
+  });
+
+  if("mediaSession" in navigator){
+    try{
+      navigator.mediaSession.setActionHandler("play", function(){ toggle(); });
+      navigator.mediaSession.setActionHandler("pause", function(){ toggle(); });
+      navigator.mediaSession.setActionHandler("nexttrack", function(){ step(1); });
+      navigator.mediaSession.setActionHandler("previoustrack", function(){ step(-1); });
+    }catch(e){}
+  }
+
+  /* ======================= التشغيل ======================= */
+  /* ======================= لوحة الإدارة =======================
+     رفع بس، بمفتاح النشر (anon) اللي في الصفحة. مفيش أي مفتاح سري هنا.
+     ============================================================ */
+  var ADMIN = { busy: false, code: "c57a2270862a457a5c7760fdf7775ef48968e0755e53d61f5bcfe35d2cafe606" };
+
+  var ad = {
+    panel: document.getElementById("admin"),
+    gate: document.getElementById("adminGate"),
+    main: document.getElementById("adminMain"),
+    key: document.getElementById("adminKey"),
+    save: document.getElementById("adminSave"),
+    out: document.getElementById("adminOut"),
+    close: document.getElementById("adminClose"),
+    pick: document.getElementById("pickBtn"),
+    file: document.getElementById("fileInput"),
+    queue: document.getElementById("queue"),
+    summary: document.getElementById("summary"),
+    manage: document.getElementById("manage")
+  };
+
+  function openAdmin(){
+    try{ localStorage.removeItem("mahragan.sk"); }catch(e){}
+    var open = false;
+    try{ open = localStorage.getItem("mahragan.admin") === "1"; }catch(e){}
+    ad.gate.hidden = open;
+    ad.main.hidden = !open;
+    ad.panel.classList.add("on");
+    if(open) renderManage();
+  }
+  function closeAdmin(){ ad.panel.classList.remove("on"); }
+
+  function unlockAdmin(){
+    var v = (ad.key.value || "").trim();
+    if(!v){ toast("اكتب الكود الأول"); return; }
+    if(!(window.crypto && crypto.subtle && crypto.subtle.digest)){
+      toast("افتح الصفحة من اللينك الأساسي"); return;
+    }
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)).then(function(buf){
+      var hex = "";
+      new Uint8Array(buf).forEach(function(b){ hex += ("0" + b.toString(16)).slice(-2); });
+      if(hex === ADMIN.code){
+        try{ localStorage.setItem("mahragan.admin", "1"); }catch(e){}
+        ad.key.value = "";
+        ad.gate.hidden = true;
+        ad.main.hidden = false;
+        renderManage();
+      }else{
+        toast("الكود غلط");
+      }
+    }).catch(function(){ toast("مش قادر يتحقق، حاول تاني"); });
+  }
+
+  function qRow(name){
+    var row = document.createElement("div");
+    row.className = "qrow";
+    row.innerHTML = '<div class="qn"></div><div class="qbar"><i></i></div><div class="qs">في الانتظار…</div>';
+    row.querySelector(".qn").textContent = name.replace(/\.[^.]+$/, "");
+    ad.queue.appendChild(row);
+    return row;
+  }
+  function qSet(row, pct, text, cls){
+    row.querySelector(".qbar i").style.width = Math.round(pct * 100) + "%";
+    row.querySelector(".qs").textContent = text;
+    if(cls) row.className = "qrow " + cls;
+  }
+
+  function mimeFor(name){
+    var e = (name.split(".").pop() || "").toLowerCase();
+    if(e === "m4a" || e === "aac") return "audio/mp4";
+    if(e === "wav") return "audio/wav";
+    if(e === "ogg") return "audio/ogg";
+    return "audio/mpeg";
+  }
+
+  function uploadOne(file, row){
+    return new Promise(function(resolve){
+      var key = storageKeyFor(file.name);
+      var url = CONFIG.SUPABASE_URL + "/storage/v1/object/" + CONFIG.BUCKET + "/" + encodeURIComponent(key);
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", url, true);
+      xhr.setRequestHeader("apikey", CONFIG.SUPABASE_KEY);
+      xhr.setRequestHeader("Authorization", "Bearer " + CONFIG.SUPABASE_KEY);
+      xhr.setRequestHeader("Content-Type", file.type || mimeFor(file.name));
+      xhr.setRequestHeader("x-upsert", "true");
+      xhr.upload.onprogress = function(e){
+        if(e.lengthComputable) qSet(row, e.loaded / e.total, "بيرفع " + Math.round(e.loaded / e.total * 100) + "%");
+      };
+      xhr.onload = function(){
+        if(xhr.status >= 200 && xhr.status < 300){
+          qSet(row, 1, "تم", "ok");
+          resolve({ ok: true, name: file.name, key: key });
+        }else{
+          var msg = "";
+          try{ var j = JSON.parse(xhr.responseText); msg = j.message || j.error || ""; }catch(e){}
+          qSet(row, 1, "فشل: " + (msg || ("HTTP " + xhr.status)), "bad");
+          resolve({ ok: false, name: file.name, msg: msg || ("HTTP " + xhr.status) });
+        }
+      };
+      xhr.onerror = function(){
+        qSet(row, 1, "فشل: الشبكة قطعت", "bad");
+        resolve({ ok: false, name: file.name, msg: "الشبكة قطعت" });
+      };
+      xhr.send(file);
+    });
+  }
+
+  function addTrack(key){
+    var disp = displayNameFor(key);
+    var parts = parseName(disp);
+    var t = {
+      file: key, raw: disp, artist: parts.artist, title: parts.title, size: 0,
+      created: new Date().toISOString(),
+      url: CONFIG.SUPABASE_URL + "/storage/v1/object/public/" + CONFIG.BUCKET + "/" + encodeURIComponent(key)
+    };
+    state.tracks = state.tracks.filter(function(x){ return x.file !== key; });
+    state.tracks.unshift(t);
+    render();
+    writeCache(state.tracks);
+  }
+
+  function runQueue(files){
+    if(ADMIN.busy || !files.length) return;
+    ADMIN.busy = true;
+    ad.pick.disabled = true;
+    ad.queue.innerHTML = "";
+    ad.summary.innerHTML = "";
+    var ok = 0, failed = [], i = 0;
+    var rows = [].map.call(files, function(f){ return qRow(f.name); });
+
+    function next(){
+      if(i >= files.length){ finish(); return; }
+      var file = files[i], row = rows[i];
+      qSet(row, 0, "بيبدأ…");
+      uploadOne(file, row).then(function(res){
+        if(res.ok){ ok++; addTrack(res.key); }
+        else { failed.push(res.name + " (" + res.msg + ")"); }
+        i++;
+        next();
+      });
+    }
+    function finish(){
+      ADMIN.busy = false;
+      ad.pick.disabled = false;
+      ad.summary.innerHTML = '<div class="mrow"><div class="mi"><div class="mt">تم رفع ' + ok + ' من ' + files.length + '</div>' +
+        '<div class="ma">' + (failed.length ? failed.join(" · ") : "كله تمام") + '</div></div></div>';
+      renderManage();
+      writeCache(state.tracks);
+      load(true);
+    }
+    next();
+  }
+
+  function renderManage(){
+    ad.manage.innerHTML = "";
+    if(!state.tracks.length){
+      var p = document.createElement("p");
+      p.textContent = "مفيش أغاني لسه.";
+      ad.manage.appendChild(p);
+      return;
+    }
+    state.tracks.forEach(function(t){
+      var row = document.createElement("div");
+      row.className = "mrow";
+      var info = document.createElement("div");
+      info.className = "mi";
+      var mt = document.createElement("div"); mt.className = "mt"; mt.textContent = t.title;
+      var ma = document.createElement("div"); ma.className = "ma"; ma.textContent = (t.artist || "مهرجانات") + " · " + t.raw.replace(/\.[^.]+$/, "");
+      var mk = document.createElement("div"); mk.className = "mk"; mk.textContent = t.file;
+      info.appendChild(mt); info.appendChild(ma); info.appendChild(mk);
+      row.appendChild(info);
+      ad.manage.appendChild(row);
+    });
+  }
+
+  ad.save.addEventListener("click", unlockAdmin);
+  ad.key.addEventListener("keydown", function(e){ if(e.key === "Enter") unlockAdmin(); });
+  ad.pick.addEventListener("click", function(){ ad.file.click(); });
+  ad.file.addEventListener("change", function(){
+    var files = [].slice.call(ad.file.files || []);
+    ad.file.value = "";
+    if(files.length) runQueue(files);
+  });
+  ad.close.addEventListener("click", closeAdmin);
+  ad.out.addEventListener("click", function(){
+    try{ localStorage.removeItem("mahragan.admin"); }catch(e){}
+    ad.gate.hidden = false;
+    ad.main.hidden = true;
+    closeAdmin();
+    toast("اتقفلت");
+  });
+
+  var logoTimer = null;
+  var logoEl = document.getElementById("logo");
+  logoEl.style.cursor = "pointer";
+  logoEl.addEventListener("pointerdown", function(){
+    clearTimeout(logoTimer);
+    logoTimer = setTimeout(openAdmin, 1200);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){
+    logoEl.addEventListener(ev, function(){ clearTimeout(logoTimer); });
+  });
+  if(location.hash === "#admin") openAdmin();
+
+  if(ZONES.top){
+    el.adTop.hidden = false;
+    el.adTop.setAttribute("data-zone", ZONES.top);
+  }
+
+  if(state.demo){
+    // بيانات معاينة عشان تشوف الشكل قبل ما ترفع أغاني
+    var now = Date.now();
+    var samples = [
+      ["حسن شاكوش - بنت الجيران", 3820000], ["عمر كمال - مهرجان الحارة", 3410000],
+      ["مصطفى حجاج - نفسي أطلع", 4120000], ["أوكا - كده كده", 2980000],
+      ["محمد رمضان - البطل", 3650000], ["الليثي - حبيبتي", 3300000],
+      ["حمادة هلال - مهرجان الفرح", 3510000], ["أحمد موزة - الكبير", 3090000],
+      ["شيماء المغربي - ليلة", 2870000], ["إسلام كابونجا - مفيش فايدة", 3950000]
+    ];
+    state.tracks = samples.map(function(s, i){
+      var p = parseName(s[0]);
+      return {
+        file: s[0] + ".mp3", artist: p.artist, title: p.title, size: s[1],
+        created: new Date(now - i * 3600000).toISOString(),
+        url: "about:blank#demo-" + i
+      };
+    });
+    el.syncNote.textContent = "معاينة";
+    if(ZONES.top) el.adTop.hidden = false; else el.adTop.hidden = false;
+    el.adTop.hidden = false;
+    render();
+    if(/(\?|&)play=1/.test(location.search)) select(2, true);
+    return;
+  }
+
+  var cached = readCache();
+  if(cached){
+    applyItems(cached.items);
+    el.syncNote.textContent = "محفوظ";
+    if(Date.now() - cached.t < CONFIG.LIST_TTL) return;
+  }
+  load(false);
+})();
+</script>
+</body>
+</html>
